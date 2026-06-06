@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор отпускных с разной зарплатой по месяцам</title>
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --input-bg: #f9fafb;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+            --radius: 1rem;
+            --transition: 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .calculator {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 580px;
+            padding: 2rem;
+            transition: all var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .calculator:hover {
+            box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.15);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-icon {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.01em;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 0.75rem;
+            background: var(--input-bg);
+            font-size: 1rem;
+            color: var(--text);
+            transition: all var(--transition);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: white;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.4);
+            cursor: pointer;
+        }
+
+        .dates-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        button.secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        button.secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+            border: 1px solid #fecaca;
+            box-shadow: none;
+            margin-left: 0.5rem;
+        }
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        .salary-months {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .month-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .month-row input[type="month"] {
+            width: auto;
+            flex: 1 1 140px;
+        }
+        .month-row input[type="number"] {
+            width: auto;
+            flex: 2 1 160px;
+        }
+
+        .add-month-btn {
+            margin-top: 0.5rem;
+        }
+
+        .result-card {
+            margin-top: 2rem;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: none;
+            animation: fadeSlide 0.4s ease-out;
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+        }
+
+        .result-days {
+            color: #0369a1;
+            font-weight: 500;
+            margin: 0.5rem 0 0.25rem;
+        }
+
+        .result-note {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        .monthly-breakdown {
+            margin-top: 1.5rem;
+            border-top: 1px dashed #94a3b8;
+            padding-top: 1rem;
+        }
+        .monthly-breakdown h4 {
+            font-size: 0.9rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+        .monthly-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .monthly-table th, .monthly-table td {
+            padding: 0.4rem 0.5rem;
+            text-align: left;
+        }
+        .monthly-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+        .monthly-table td {
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .monthly-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .disclaimer {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .calculator { padding: 1.5rem; }
+            .dates-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="logo">
+            <div class="logo-icon">К</div>
+            <div class="logo-text">алькулятор отпускных</div>
+        </div>
+        <h2>Расчёт отпускных</h2>
+        <p class="subtitle">Укажите зарплату за нужные месяцы и даты отпуска</p>
+
+        <div class="salary-months" id="salary-months-container">
+            <label>Доходы по месяцам (расчётный период)</label>
+            <div id="months-list"></div>
+            <button class="secondary add-month-btn" id="add-month-btn">
+                <span>+</span> Добавить месяц
+            </button>
+            <button class="secondary add-month-btn" id="fill-last-12-btn" style="margin-left:0.5rem;">
+                Заполнить 12 месяцев одинаковой суммой
+            </button>
+            <div style="font-size:0.8rem; margin-top:0.5rem; color:var(--text-secondary);" id="summary-salary"></div>
+        </div>
+
+        <div class="dates-row">
+            <div class="input-group">
+                <label for="start-date">Дата начала отпуска</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="input-group">
+                <label for="end-date">Дата окончания отпуска</label>
+                <input type="date" id="end-date">
+            </div>
+        </div>
+
+        <button id="calculate-btn" style="width:100%; margin-top:1rem;">Рассчитать отпускные</button>
+        <div class="error-message" id="error-message"></div>
+
+        <div class="result-card" id="result-card">
+            <div class="result-amount" id="result-amount">0 ₽</div>
+            <div class="result-days" id="result-days"></div>
+            <div class="result-note" id="result-note"></div>
+            <div class="monthly-breakdown" id="monthly-breakdown"></div>
+        </div>
+        <div class="disclaimer">
+            * Учитываются только нерабочие праздничные дни РФ. Расчёт приблизительный: средний дневной заработок = сумма зарплат / (29.3 × количество месяцев). Без учёта премий, больничных и исключаемых периодов.
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Праздничные дни 2026 (и далее можно расширять)
+            const holidays2026 = new Set([
+                '2026-01-01','2026-01-02','2026-01-03','2026-01-04',
+                '2026-01-05','2026-01-06','2026-01-07','2026-01-08',
+                '2026-02-23','2026-03-08','2026-05-01','2026-05-09',
+                '2026-06-12','2026-11-04'
+            ]);
+            const holidaysByYear = { 2026: holidays2026 };
+
+            function isHoliday(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                const key = `${y}-${m}-${d}`;
+                if (holidaysByYear[y]) return holidaysByYear[y].has(key);
+                return false;
+            }
+
+            function formatDate(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function calculatePaidDaysInRange(startDate, endDate) {
+                let count = 0;
+                const current = new Date(startDate);
+                while (current <= endDate) {
+                    if (!isHoliday(current)) count++;
+                    current.setDate(current.getDate() + 1);
+                }
+                return count;
+            }
+
+            function getMonthlyBreakdown(startDate, endDate) {
+                const months = [];
+                const cursor = new Date(startDate);
+                while (cursor <= endDate) {
+                    const year = cursor.getFullYear();
+                    const month = cursor.getMonth();
+                    const monthStart = new Date(year, month, 1);
+                    const monthEnd = new Date(year, month + 1, 0);
+                    const rangeStart = new Date(Math.max(cursor.getTime(), monthStart.getTime()));
+                    const rangeEnd = new Date(Math.min(endDate.getTime(), monthEnd.getTime()));
+                    const paidDays = calculatePaidDaysInRange(rangeStart, rangeEnd);
+                    const monthName = rangeStart.toLocaleString('ru', { month: 'long' });
+                    months.push({
+                        name: monthName.charAt(0).toUpperCase() + monthName.slice(1),
+                        year: year,
+                        days: paidDays
+                    });
+                    cursor.setMonth(cursor.getMonth() + 1);
+                    cursor.setDate(1);
+                }
+                return months;
+            }
+
+            function getDayDeclension(number) {
+                const lastDigit = number % 10;
+                const lastTwo = number % 100;
+                if (lastTwo >= 11 && lastTwo <= 14) return 'дней';
+                if (lastDigit === 1) return 'день';
+                if (lastDigit >= 2 && lastDigit <= 4) return 'дня';
+                return 'дней';
+            }
+
+            // Управление списком месяцев
+            const monthsList = document.getElementById('months-list');
+            const addMonthBtn = document.getElementById('add-month-btn');
+            const fillLast12Btn = document.getElementById('fill-last-12-btn');
+            const summarySalaryDiv = document.getElementById('summary-salary');
+
+            // Обработчики для пересчёта при изменениях
+            function attachRowListeners(row) {
+                const monthInput = row.querySelector('.month-input');
+                const salaryInput = row.querySelector('.salary-input');
+                const deleteBtn = row.querySelector('.btn-delete');
+                monthInput.addEventListener('input', updateCalculation);
+                salaryInput.addEventListener('input', updateCalculation);
+                deleteBtn.addEventListener('click', function() {
+                    row.remove();
+                    updateCalculation();
+                });
+            }
+
+            function createMonthRow(monthValue = '', salaryValue = '') {
+                const row = document.createElement('div');
+                row.className = 'month-row';
+                row.innerHTML = `
+                    <input type="month" class="month-input" value="${monthValue}" placeholder="Год-месяц">
+                    <input type="number" class="salary-input" placeholder="Сумма, ₽" min="0" step="1000" value="${salaryValue}">
+                    <button class="btn-delete" title="Удалить">✕</button>
+                `;
+                attachRowListeners(row);
+                return row;
+            }
+
+            function getMonthData() {
+                const rows = monthsList.querySelectorAll('.month-row');
+                const data = [];
+                rows.forEach(row => {
+                    const monthVal = row.querySelector('.month-input').value;
+                    const salaryVal = parseFloat(row.querySelector('.salary-input').value);
+                    if (monthVal && !isNaN(salaryVal) && salaryVal > 0) {
+                        data.push({ month: monthVal, salary: salaryVal });
+                    }
+                });
+                return data;
+            }
+
+            function updateSummary() {
+                const data = getMonthData();
+                const total = data.reduce((sum, item) => sum + item.salary, 0);
+                const count = data.length;
+                if (count > 0) {
+                    const avgMonth = total / count;
+                    const avgDay = total / (29.3 * count);
+                    const formatter = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+                    summarySalaryDiv.innerHTML = `Месяцев: ${count}, общий доход: ${formatter.format(total)}, средний за месяц: ${formatter.format(avgMonth)}, средний дневной: ${formatter.format(avgDay).replace('₽','')} ₽`;
+                } else {
+                    summarySalaryDiv.textContent = 'Добавьте хотя бы один месяц с зарплатой';
+                }
+            }
+
+            function updateCalculation() {
+                updateSummary();
+                const startInput = document.getElementById('start-date');
+                const endInput = document.getElementById('end-date');
+                if (startInput.value && endInput.value) {
+                    calculateAndShow();
+                } else {
+                    document.getElementById('result-card').classList.remove('visible');
+                }
+            }
+
+            addMonthBtn.addEventListener('click', function() {
+                const row = createMonthRow();
+                monthsList.appendChild(row);
+                updateCalculation();
+            });
+
+            fillLast12Btn.addEventListener('click', function() {
+                // Запросить сумму
+                const amount = prompt('Введите зарплату для каждого из последних 12 месяцев (₽)', '80000');
+                if (amount === null) return;
+                const salaryNum = parseFloat(amount);
+                if (isNaN(salaryNum) || salaryNum <= 0) {
+                    alert('Введите корректную сумму');
+                    return;
+                }
+                // Очистить текущие
+                monthsList.innerHTML = '';
+                // Сгенерировать последние 12 месяцев от текущего
+                const today = new Date();
+                const currentMonth = today.getMonth();
+                const currentYear = today.getFullYear();
+                // Начинаем с 11 месяцев назад
+                for (let i = 11; i >= 0; i--) {
+                    let month = currentMonth - i;
+                    let year = currentYear;
+                    if (month < 0) {
+                        month += 12;
+                        year--;
+                    }
+                    const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+                    const row = createMonthRow(monthStr, amount);
+                    monthsList.appendChild(row);
+                }
+                updateCalculation();
+            });
+
+            // Основной расчёт
+            function calculateAndShow() {
+                const errorDiv = document.getElementById('error-message');
+                const resultCard = document.getElementById('result-card');
+                const resultAmount = document.getElementById('result-amount');
+                const resultDays = document.getElementById('result-days');
+                const resultNote = document.getElementById('result-note');
+                const monthlyBreakdown = document.getElementById('monthly-breakdown');
+                errorDiv.style.display = 'none';
+                resultCard.classList.remove('visible');
+
+                const data = getMonthData();
+                if (data.length === 0) {
+                    errorDiv.textContent = 'Добавьте хотя бы один месяц с зарплатой > 0';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                const totalSalary = data.reduce((sum, item) => sum + item.salary, 0);
+                const monthsCount = data.length;
+                const dailyAverage = totalSalary / (29.3 * monthsCount);
+
+                const startStr = document.getElementById('start-date').value;
+                const endStr = document.getElementById('end-date').value;
+                if (!startStr || !endStr) {
+                    errorDiv.textContent = 'Выберите даты начала и окончания отпуска';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                const startDate = new Date(startStr + 'T00:00:00');
+                const endDate = new Date(endStr + 'T00:00:00');
+                if (startDate > endDate) {
+                    errorDiv.textContent = 'Дата начала не может быть позже даты окончания';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                const paidDaysTotal = calculatePaidDaysInRange(startDate, endDate);
+                if (paidDaysTotal === 0) {
+                    errorDiv.textContent = 'В выбранном диапазоне нет оплачиваемых дней (все дни — праздничные)';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                const vacationPay = dailyAverage * paidDaysTotal;
+                const formatter = new Intl.NumberFormat('ru-RU', {
+                    style: 'currency',
+                    currency: 'RUB',
+                    maximumFractionDigits: 0
+                });
+
+                resultAmount.textContent = formatter.format(vacationPay);
+                resultDays.textContent = `Оплачиваемых дней: ${paidDaysTotal} ${getDayDeclension(paidDaysTotal)}`;
+                resultNote.textContent = `Средний дневной заработок: ${formatter.format(dailyAverage).replace('₽', '')} ₽`;
+
+                // Разбивка отпуска по месяцам
+                const months = getMonthlyBreakdown(startDate, endDate);
+                let html = '<h4>Распределение отпускных дней</h4>';
+                html += '<table class="monthly-table"><tr><th>Месяц</th><th>Оплачиваемых дней</th></tr>';
+                months.forEach(m => {
+                    html += `<tr><td>${m.name} ${m.year}</td><td>${m.days} ${getDayDeclension(m.days)}</td></tr>`;
+                });
+                html += '</table>';
+                monthlyBreakdown.innerHTML = html;
+
+                resultCard.classList.add('visible');
+            }
+
+            document.getElementById('calculate-btn').addEventListener('click', calculateAndShow);
+
+            // Авто-пересчёт при изменении дат
+            document.getElementById('start-date').addEventListener('input', updateCalculation);
+            document.getElementById('end-date').addEventListener('input', updateCalculation);
+
+            // Установка дефолтных дат (ближайший понедельник)
+            (function setDefaultDates() {
+                const today = new Date();
+                const dayOfWeek = today.getDay();
+                const monday = new Date(today);
+                monday.setDate(today.getDate() + (dayOfWeek === 0 ? 1 : 8 - dayOfWeek));
+                const twoWeeksLater = new Date(monday);
+                twoWeeksLater.setDate(monday.getDate() + 13);
+                document.getElementById('start-date').value = formatDate(monday);
+                document.getElementById('end-date').value = formatDate(twoWeeksLater);
+            })();
+
+            // Инициализация: добавим один месяц для примера (текущий)
+            if (monthsList.children.length === 0) {
+                const now = new Date();
+                const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                const row = createMonthRow(currentMonthStr, '80000');
+                monthsList.appendChild(row);
+            }
+            updateCalculation();
+        })();
+    </script>
+</body>
+</html>
